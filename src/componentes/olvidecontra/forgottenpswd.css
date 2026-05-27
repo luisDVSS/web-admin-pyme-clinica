@@ -1,0 +1,25 @@
+.auth-form__success {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.65rem 0.9rem;
+  background-color: #f0fff4;
+  border: 1px solid #9ae6b4;
+  border-radius: 5px;
+  font-size: 0.875rem;
+  color: #22543d;
+}
+
+.auth-form__success-icon {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background-color: #38a169;
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}

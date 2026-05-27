@@ -1,0 +1,113 @@
+Gestión de Personal y Accesos
+Usuarios (Roles y accesos al sistema)
+Para manejar los permisos del sistema (recepcionistas, administradores, médicos).
+
+id_usuario (PK)
+
+nombre_usuario
+
+password_hash
+
+rol (Enum: 'Admin', 'Recepcionista', 'Medico')
+
+estado (Activo/Inactivo)
+
+Médicos (Empleados de salud)
+
+id_medico (PK)
+
+id_usuario (FK - Relación con la tabla Usuarios)
+
+nombre_completo
+
+cedula_profesional
+
+telefono
+
+id_especialidad (FK)
+
+Especialidades (Catálogo)
+
+id_especialidad (PK)
+
+nombre (Ej. Pediatría, Odontología, Medicina General)
+
+descripcion
+
+Gestión de Pacientes
+Pacientes
+
+id_paciente (PK)
+
+nombre
+
+apellidos
+
+fecha_nacimiento (Útil para calcular la edad dinámicamente)
+
+telefono
+
+email
+
+curp o rfc (Identificadores estándar)
+
+fecha_registro
+
+Operaciones de la Clínica
+Servicios
+El catálogo de lo que ofrece la clínica (consultas, rayos X, análisis).
+
+id_servicio (PK)
+
+nombre_servicio
+
+descripcion
+
+costo (Decimal)
+
+duracion_estimada (Minutos)
+
+Citas (Agenda)
+El núcleo operativo de la clínica.
+
+id_cita (PK)
+
+id_paciente (FK)
+
+id_medico (FK)
+
+id_servicio (FK)
+
+fecha_hora (Timestamp)
+
+estado (Enum: 'Agendada', 'En Progreso', 'Completada', 'Cancelada')
+
+motivo_visita (Texto corto)
+
+Registro Clínico y Facturación
+Consultas / Historial Médico
+Se genera cuando la cita se lleva a cabo.
+
+id_consulta (PK)
+
+id_cita (FK - Para heredar fecha, médico y paciente)
+
+sintomas (Texto)
+
+diagnostico (Texto)
+
+tratamiento (Texto)
+
+receta_medica (Texto o FK a una tabla de medicamentos)
+
+Pagos
+
+id_pago (PK)
+
+id_cita (FK)
+
+monto_total (Decimal)
+
+metodo_pago (Efectivo, Tarjeta, Transferencia)
+
+fecha_pago (Timestamp)

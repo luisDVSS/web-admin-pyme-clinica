@@ -1,0 +1,9 @@
+.dash-home__card-header {
+  padding: 1rem 1.25rem 0;
+}
+
+.dash-home__card-header h2 {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #1a2f5e;
+}
