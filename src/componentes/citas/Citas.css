@@ -1,0 +1,240 @@
+.filter-bar {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.filter-bar select,
+.filter-bar input[type="date"] {
+  padding: 0.5rem 0.65rem;
+  border: 1px solid #d9e2ec;
+  border-radius: 5px;
+  font-size: 0.85rem;
+  font-family: inherit;
+  color: #2d3748;
+  background: #fff;
+}
+
+.filter-bar select:focus,
+.filter-bar input[type="date"]:focus {
+  outline: none;
+  border-color: #4a90d9;
+  box-shadow: 0 0 0 2px rgba(74, 144, 217, 0.15);
+}
+
+.filter-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #2d3748;
+  white-space: nowrap;
+}
+
+.filter-label input {
+  font-weight: 400;
+}
+
+.agenda-doctor-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  background-color: #f4f6f9;
+  border-bottom: 1px solid #d9e2ec;
+  border-top: 1px solid #d9e2ec;
+}
+
+.agenda-doctor-header:first-child {
+  border-top: none;
+}
+
+.agenda-doctor-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background-color: #1a2f5e;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.78rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.agenda-doctor-count {
+  display: block;
+  font-size: 0.78rem;
+  color: #6b7a92;
+  margin-top: 0.15rem;
+}
+
+/* ── Calendar + Slots in modal ─────────────── */
+.modal-divider {
+  height: 1px;
+  background-color: #d9e2ec;
+  margin: 0 1.5rem;
+}
+
+.form-group-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #2d3748;
+  margin-bottom: 0.5rem;
+  display: block;
+}
+
+.cal-row {
+  display: flex;
+  gap: 1.25rem;
+}
+
+@media (max-width: 600px) {
+  .cal-row {
+    flex-direction: column;
+  }
+}
+
+.cal-box {
+  flex: 1;
+}
+
+.cal-box .cal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+}
+
+.cal-box .cal-title {
+  font-weight: 700;
+  font-size: 0.88rem;
+  color: #1a2f5e;
+}
+
+.cal-box .cal-nav {
+  background: none;
+  border: 1px solid #d9e2ec;
+  border-radius: 4px;
+  width: 28px;
+  height: 28px;
+  font-size: 0.9rem;
+  cursor: pointer;
+  color: #2d3748;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: inherit;
+}
+
+.cal-box .cal-nav:hover {
+  background-color: #edf2f7;
+}
+
+.cal-box .cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 1px;
+}
+
+.cal-box .cal-day-name {
+  text-align: center;
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: #6b7a92;
+  padding: 0.25rem 0;
+  text-transform: uppercase;
+}
+
+.cal-box .cal-day {
+  text-align: center;
+  padding: 0.35rem 0;
+  font-size: 0.8rem;
+  color: #2d3748;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+}
+
+.cal-box .cal-day:hover {
+  background-color: #edf2f7;
+}
+
+.cal-box .cal-day--empty {
+  cursor: default;
+}
+
+.cal-box .cal-day--past {
+  color: #cbd5e0;
+  cursor: not-allowed;
+}
+
+.cal-box .cal-day--past:hover {
+  background-color: transparent;
+}
+
+.cal-box .cal-day--today {
+  font-weight: 700;
+  color: #4a90d9;
+}
+
+.cal-box .cal-day--selected {
+  background-color: #1a2f5e !important;
+  color: #ffffff !important;
+  font-weight: 700;
+}
+
+.slots-box {
+  flex: 1;
+}
+
+.slots-hint {
+  color: #9aa5b4;
+  font-size: 0.85rem;
+  text-align: center;
+  padding: 1.5rem 0;
+}
+
+.slots-date {
+  font-weight: 700;
+  font-size: 0.88rem;
+  color: #1a2f5e;
+  margin: 0 0 0.5rem;
+  text-transform: capitalize;
+}
+
+.slots-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.35rem;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.slot-btn {
+  padding: 0.4rem 0.25rem;
+  font-size: 0.8rem;
+  font-family: inherit;
+  border: 1px solid #d9e2ec;
+  border-radius: 4px;
+  background: #fff;
+  color: #2d3748;
+  cursor: pointer;
+  transition: all 0.12s ease;
+  text-align: center;
+}
+
+.slot-btn:hover {
+  border-color: #4a90d9;
+  background-color: #ebf4ff;
+}
+
+.slot-btn--selected {
+  background-color: #1a2f5e !important;
+  color: #ffffff !important;
+  border-color: #1a2f5e !important;
+  font-weight: 600;
+}

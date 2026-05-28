@@ -1,22 +1,52 @@
+import { useState, useEffect } from "react"
 import "../module-common.css"
 import "./DashboardHome.css"
 
-const stats = [
-  { label: "Citas hoy", value: 12 },
-  { label: "Pacientes registrados", value: 347 },
-  { label: "Médicos activos", value: 8 },
-  { label: "Ingresos del mes", value: "$45,200" },
-]
-
-const citasRecientes = [
-  { paciente: "María López", medico: "Dr. García", servicio: "Consulta General", hora: "09:00", estado: "Completada" },
-  { paciente: "Juan Pérez", medico: "Dra. Torres", servicio: "Pediatría", hora: "10:30", estado: "En Progreso" },
-  { paciente: "Ana Martínez", medico: "Dr. García", servicio: "Rayos X", hora: "11:45", estado: "Agendada" },
-  { paciente: "Carlos Ruiz", medico: "Dr. Hernández", servicio: "Odontología", hora: "12:00", estado: "Agendada" },
-  { paciente: "Sofía Ramírez", medico: "Dra. Torres", servicio: "Consulta General", hora: "14:00", estado: "Cancelada" },
-]
+const API_DASH = "https://tworkplate-api.onrender.com/api/dashboard"
+const API_CITAS = "https://tworkplate-api.onrender.com/api/citas"
 
 export default function DashboardHome() {
+  const [stats, setStats] = useState(null)
+  const [recentes, setRecientes] = useState([])
+  const [loading, setLoading] = useState(true)
+
+  const token = localStorage.getItem("token")
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const [dashRes, citRes] = await Promise.all([
+          fetch(API_DASH, { headers: { Authorization: `Bearer ${token}` } }),
+          fetch(`${API_CITAS}?limite=5`, { headers: { Authorization: `Bearer ${token}` } }),
+        ])
+        const dashData = await dashRes.json()
+        const citData = await citRes.json()
+        if (dashData.success) setStats(dashData.data)
+        if (citData.success) setRecientes(citData.data)
+      } catch {
+        // ignore
+      } finally {
+        setLoading(false)
+      }
+    }
+    fetchData()
+  }, [])
+
+  const statCards = stats
+    ? [
+        { label: "Citas hoy", value: stats.citas_hoy ?? "—" },
+        { label: "Médicos activos", value: stats.medicos_activos ?? "—" },
+        { label: "Ingresos del mes", value: `$${(stats.ingresos_mes ?? 0).toLocaleString("es-MX", { minimumFractionDigits: 2 })}` },
+      ]
+    : []
+
+  const formatFecha = (fh) => {
+    if (!fh) return "—"
+    const d = new Date(fh)
+    if (isNaN(d.getTime())) return fh
+    return d.toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit", hour12: false })
+  }
+
   return (
     <div className="module-page">
       <div className="module-header">
@@ -26,14 +56,25 @@ export default function DashboardHome() {
         </div>
       </div>
 
-      <div className="module-stats">
-        {stats.map((s) => (
-          <div key={s.label} className="module-stat-card">
-            <span className="module-stat-card__label">{s.label}</span>
-            <span className="module-stat-card__value">{s.value}</span>
-          </div>
-        ))}
-      </div>
+      {loading ? (
+        <div className="module-stats">
+          {[1, 2, 3].map((i) => (
+            <div key={i} className="module-stat-card" style={{ opacity: 0.5 }}>
+              <span className="module-stat-card__label">Cargando...</span>
+              <span className="module-stat-card__value">—</span>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className="module-stats">
+          {statCards.map((s) => (
+            <div key={s.label} className="module-stat-card">
+              <span className="module-stat-card__label">{s.label}</span>
+              <span className="module-stat-card__value">{s.value}</span>
+            </div>
+          ))}
+        </div>
+      )}
 
       <div className="module-card">
         <div className="dash-home__card-header">
@@ -50,19 +91,32 @@ export default function DashboardHome() {
             </tr>
           </thead>
           <tbody>
-            {citasRecientes.map((c, i) => (
-              <tr key={i}>
-                <td>{c.paciente}</td>
-                <td>{c.medico}</td>
-                <td>{c.servicio}</td>
-                <td>{c.hora}</td>
-                <td>
-                  <span className={`module-badge module-badge--${c.estado === "Completada" ? "active" : c.estado === "En Progreso" ? "pending" : c.estado === "Cancelada" ? "inactive" : "pending"}`}>
-                    {c.estado}
-                  </span>
+            {recentes.length === 0 ? (
+              <tr>
+                <td colSpan={5} style={{ textAlign: "center", padding: "2rem", color: "#6b7a92" }}>
+                  No hay citas recientes
                 </td>
               </tr>
-            ))}
+            ) : (
+              recentes.map((c) => (
+                <tr key={c.id_cita}>
+                  <td>{c.paciente}</td>
+                  <td>{c.medico}</td>
+                  <td>{c.servicio}</td>
+                  <td>{formatFecha(c.fecha_hora)}</td>
+                  <td>
+                    <span className={`module-badge ${
+                      c.estado === "Completada" ? "module-badge--active" :
+                      c.estado === "En Progreso" ? "module-badge--pending" :
+                      c.estado === "Cancelada" ? "module-badge--inactive" :
+                      "module-badge--pending"
+                    }`}>
+                      {c.estado}
+                    </span>
+                  </td>
+                </tr>
+              ))
+            )}
           </tbody>
         </table>
       </div>

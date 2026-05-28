@@ -1,52 +1,35 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext"
 
 import "./login.css";
 
 export default function Login() {
-  const [email, setEmail] = useState("");
+  const [nombreUsuario, setNombreUsuario] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const navigate = useNavigate();
+  const { login } = useAuth()
   const onNavigateToForgot = () => navigate("/recuperar");
   const onNavigateToRegister = () => navigate("/registro");
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!email || !password) {
+    if (!nombreUsuario || !password) {
       setError("Completa todos los campos.");
       return;
     }
     setLoading(true)
-    const body = {
-      correo: email,
-      contra: password
+    setError("")
+    try {
+      await login(nombreUsuario, password)
+      navigate("/dashboard")
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setLoading(false)
     }
-
-    navigate("/dashboard")
-    // try {
-    //   const response = await fetch("https://tworkplate-api.onrender.com/api/auth/login",
-    //     {
-    //       method: "POST",
-    //       headers: { "Content-Type": "application/json" },
-    //       body: JSON.stringify(body)
-    //     }
-    //   );
-    //   const data = await response.json()
-    //   if (response.ok) {
-    //     localStorage.setItem("token", data.token)
-    //     localStorage.setItem("usuario", JSON.stringify(data.usuario))
-    //     navigate("/dashboard")
-    //   } else {
-    //     navigate("/dashboard")
-    //     setError(data.message || "Credenciales inválidas");
-    //   }
-    // } catch (e) {
-    //   setError("Error en la conexión: " + e.message)
-    // } finally {
-    //   setLoading(false)
-    // }
   }
   return (
     <div className="auth-shell">
@@ -54,8 +37,7 @@ export default function Login() {
       <div className="auth-brand">
         <div className="auth-brand__inner">
           <div className="auth-brand__logo">
-            <span className="auth-brand__logo-icon">⚙</span>
-            <span className="auth-brand__logo-name">Sistema de administracion</span>
+            <span className="auth-brand__logo-name">Admin Clinic</span>
           </div>
           <div className="auth-brand__tagline">
             Construye el sistema
@@ -103,17 +85,17 @@ export default function Login() {
             )}
 
             <div className="auth-field">
-              <label className="auth-field__label" htmlFor="login-email">
-                Correo electrónico
+              <label className="auth-field__label" htmlFor="login-username">
+                Nombre de usuario
               </label>
               <input
-                id="login-email"
-                type="email"
+                id="login-username"
+                type="text"
                 className="auth-field__input"
-                placeholder="usuario@empresa.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                autoComplete="email"
+                placeholder="admin"
+                value={nombreUsuario}
+                onChange={(e) => setNombreUsuario(e.target.value)}
+                autoComplete="username"
               />
             </div>
 

@@ -1,6 +1,7 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { AuthProvider } from "./context/AuthContext"
 import Login from "./componentes/login/login"
 import Registro from "./componentes/registro/registro"
 import Recuperar from "./componentes/olvidecontra/forgottenpswd"
@@ -19,25 +20,27 @@ import ProtectedRoute from "./componentes/auth/ProtectedRoute"
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <BrowserRouter>
-    <Routes>
-      <Route path="/" element={<Landing />} />
-      <Route path="/login" element={<Login />} />
-      <Route path="/registro" element={<Registro />} />
-      <Route path="/recuperar" element={<Recuperar />} />
-      <Route element={<ProtectedRoute />}>
-        <Route path="/dashboard" element={<DashboardLayout />}>
-          <Route index element={<DashboardHome />} />
-          <Route path="personal" element={<Personal />} />
-          <Route path="medicos" element={<Medicos />} />
-          <Route path="especialidades" element={<Especialidades />} />
-          <Route path="pacientes" element={<Pacientes />} />
-          <Route path="servicios" element={<Servicios />} />
-          <Route path="citas" element={<Citas />} />
-          <Route path="consultas" element={<Consultas />} />
-          <Route path="pagos" element={<Pagos />} />
+    <AuthProvider>
+      <Routes>
+        <Route path="/" element={<Landing />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/registro" element={<Registro />} />
+        <Route path="/recuperar" element={<Recuperar />} />
+        <Route element={<ProtectedRoute />}>
+          <Route path="/dashboard" element={<DashboardLayout />}>
+            <Route index element={<DashboardHome />} />
+            <Route path="personal" element={<Personal />} />
+            <Route path="medicos" element={<Medicos />} />
+            <Route path="especialidades" element={<Especialidades />} />
+            <Route path="pacientes" element={<Pacientes />} />
+            <Route path="servicios" element={<Servicios />} />
+            <Route path="citas" element={<Citas />} />
+            <Route path="consultas" element={<Consultas />} />
+            <Route path="pagos" element={<Pagos />} />
+          </Route>
         </Route>
-      </Route>
-      <Route path="*" element={<Navigate to="/login" replace />} />
-    </Routes>
+        <Route path="*" element={<Navigate to="/login" replace />} />
+      </Routes>
+    </AuthProvider>
   </BrowserRouter>
 )

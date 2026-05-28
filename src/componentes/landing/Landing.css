@@ -338,33 +338,186 @@
 }
 
 /* ─── Formulario cita ──────────────────────── */
+/* ─── Booking: Calendar + Slots ─────────────── */
 .landing-form {
-  max-width: 600px;
+  max-width: 800px;
   margin: 0 auto;
   background-color: #ffffff;
   border: 1px solid #d9e2ec;
   border-radius: 10px;
   padding: 2rem;
-  display: flex;
-  flex-direction: column;
-  gap: 1.1rem;
 }
 
-.landing-form__row {
+.booking-layout {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 1rem;
+  gap: 2rem;
 }
 
-@media (max-width: 540px) {
-  .landing-form__row {
+@media (max-width: 700px) {
+  .booking-layout {
     grid-template-columns: 1fr;
   }
 }
 
-.landing-form input,
-.landing-form select,
-.landing-form textarea {
+/* ── Calendar ──────────────────────────────── */
+.cal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+}
+
+.cal-title {
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: #1a2f5e;
+}
+
+.cal-nav {
+  background: none;
+  border: 1px solid #d9e2ec;
+  border-radius: 5px;
+  width: 32px;
+  height: 32px;
+  font-size: 1rem;
+  cursor: pointer;
+  color: #2d3748;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cal-nav:hover {
+  background-color: #edf2f7;
+}
+
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+
+.cal-day-name {
+  text-align: center;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #6b7a92;
+  padding: 0.35rem 0;
+  text-transform: uppercase;
+}
+
+.cal-day {
+  text-align: center;
+  padding: 0.45rem 0;
+  font-size: 0.85rem;
+  color: #2d3748;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+}
+
+.cal-day:hover {
+  background-color: #edf2f7;
+}
+
+.cal-day--empty {
+  cursor: default;
+}
+
+.cal-day--past {
+  color: #cbd5e0;
+  cursor: not-allowed;
+}
+
+.cal-day--past:hover {
+  background-color: transparent;
+}
+
+.cal-day--today {
+  font-weight: 700;
+  color: #4a90d9;
+}
+
+.cal-day--selected {
+  background-color: #1a2f5e !important;
+  color: #ffffff !important;
+  font-weight: 700;
+}
+
+/* ── Booking details ────────────────────────── */
+.booking-hint {
+  color: #9aa5b4;
+  font-size: 0.9rem;
+  text-align: center;
+  padding: 2rem 0;
+}
+
+.booking-date-label {
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: #1a2f5e;
+  margin: 0 0 0.75rem;
+  text-transform: capitalize;
+}
+
+.booking-slots {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.4rem;
+  max-height: 220px;
+  overflow-y: auto;
+  padding-right: 0.25rem;
+  margin-bottom: 1rem;
+}
+
+.slot-btn {
+  padding: 0.5rem 0.25rem;
+  font-size: 0.82rem;
+  font-family: inherit;
+  border: 1px solid #d9e2ec;
+  border-radius: 5px;
+  background: #fff;
+  color: #2d3748;
+  cursor: pointer;
+  transition: all 0.12s ease;
+  text-align: center;
+}
+
+.slot-btn:hover {
+  border-color: #4a90d9;
+  background-color: #ebf4ff;
+}
+
+.slot-btn--past {
+  color: #cbd5e0;
+  cursor: not-allowed;
+  background-color: #f7fafc;
+}
+
+.slot-btn--past:hover {
+  border-color: #d9e2ec;
+  background-color: #f7fafc;
+}
+
+.slot-btn--selected {
+  background-color: #1a2f5e !important;
+  color: #ffffff !important;
+  border-color: #1a2f5e !important;
+  font-weight: 600;
+}
+
+.booking-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  border-top: 1px solid #d9e2ec;
+  padding-top: 1rem;
+}
+
+.booking-fields input,
+.booking-fields select,
+.booking-fields textarea {
   width: 100%;
   padding: 0.7rem 1rem;
   font-size: 0.9rem;
@@ -377,20 +530,63 @@
   transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.landing-form input:focus,
-.landing-form select:focus,
-.landing-form textarea:focus {
+.booking-fields input:focus,
+.booking-fields select:focus,
+.booking-fields textarea:focus {
   border-color: #4a90d9;
   background-color: #ffffff;
   box-shadow: 0 0 0 3px rgba(74, 144, 217, 0.12);
 }
 
-.landing-form textarea {
-  resize: vertical;
+.booking-fields .landing-btn {
+  align-self: flex-start;
 }
 
-.landing-form .landing-btn {
-  align-self: flex-start;
+.landing-form__error {
+  background: #fed7d7;
+  color: #9b2c2c;
+  font-size: 0.85rem;
+  padding: 0.6rem 0.9rem;
+  border-radius: 5px;
+  margin-bottom: 1rem;
+}
+
+.landing-form-ok {
+  max-width: 400px;
+  margin: 0 auto;
+  text-align: center;
+  background-color: #f0fff4;
+  border: 1px solid #9ae6b4;
+  border-radius: 10px;
+  padding: 2.5rem 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.landing-form-ok__icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background-color: #38a169;
+  color: #ffffff;
+  font-size: 1.3rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.landing-form-ok h3 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #22543d;
+}
+
+.landing-form-ok p {
+  font-size: 0.9rem;
+  color: #2f855a;
 }
 
 .landing-form-ok {

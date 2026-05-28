@@ -1,4 +1,6 @@
-import { NavLink, Outlet } from "react-router-dom"
+import { useState } from "react"
+import { NavLink, Outlet, useNavigate } from "react-router-dom"
+import { useAuth } from "../../context/AuthContext"
 import "./DashboardLayout.css"
 
 
@@ -15,12 +17,23 @@ const menu = [
 ]
 
 export default function DashboardLayout() {
+  const { logout } = useAuth()
+  const navigate = useNavigate()
+  const [open, setOpen] = useState(true)
+
   return (
     <div className="dash-shell">
-      <aside className="dash-sidebar">
+      <aside className={`dash-sidebar${open ? "" : " dash-sidebar--closed"}`}>
         <div className="dash-sidebar__header">
           <span className="dash-sidebar__logo">⚙</span>
           <span className="dash-sidebar__brand">Health Clinic</span>
+          <button
+            className="dash-sidebar__toggle"
+            onClick={() => setOpen(false)}
+            aria-label="Cerrar menú"
+          >
+            ✕
+          </button>
         </div>
         <nav className="dash-sidebar__nav">
           {menu.map((item) => (
@@ -44,7 +57,15 @@ export default function DashboardLayout() {
           ))}
         </nav>
         <div className="dash-sidebar__footer">
-          <NavLink to="/login" className="dash-sidebar__link dash-sidebar__link--logout">
+          <NavLink
+            to="/login"
+            onClick={(e) => {
+              e.preventDefault()
+              logout()
+              navigate("/login")
+            }}
+            className="dash-sidebar__link dash-sidebar__link--logout"
+          >
             <span className="dash-sidebar__link-icon">
               <img src="/logout.svg" alt="Cerrar sesión" />
             </span>
@@ -53,6 +74,15 @@ export default function DashboardLayout() {
         </div>
       </aside>
       <main className="dash-main">
+        {!open && (
+          <button
+            className="dash-open-btn"
+            onClick={() => setOpen(true)}
+            aria-label="Abrir menú"
+          >
+            ☰
+          </button>
+        )}
         <Outlet />
       </main>
     </div>
