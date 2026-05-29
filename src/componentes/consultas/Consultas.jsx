@@ -1,4 +1,8 @@
 import { useState, useEffect } from "react"
+import { useNavigate } from "react-router-dom"
+import { jsPDF } from "jspdf"
+import { applyPlugin } from "jspdf-autotable"
+applyPlugin(jsPDF)
 import "../module-common.css"
 import "./Consultas.css"
 import ConfirmModal from "../confirm-modal/ConfirmModal"
@@ -7,6 +11,7 @@ import Toast from "../toast/Toast"
 const API = "https://tworkplate-api.onrender.com/api/consultas"
 const API_CITAS = "https://tworkplate-api.onrender.com/api/citas"
 const API_PAC = "https://tworkplate-api.onrender.com/api/pacientes"
+const API_MED = "https://tworkplate-api.onrender.com/api/medicos"
 
 const initialForm = {
   id_cita: "",
@@ -17,6 +22,7 @@ const initialForm = {
 }
 
 export default function Consultas() {
+  const navigate = useNavigate()
   const [items, setItems] = useState([])
   const [loading, setLoading] = useState(true)
   const [modalMode, setModalMode] = useState(null)
@@ -28,6 +34,7 @@ export default function Consultas() {
   const [toast, setToast] = useState({ message: "", type: "success" })
   const [citas, setCitas] = useState([])
   const [pacientes, setPacientes] = useState([])
+  const [medicos, setMedicos] = useState([])
   const [filtroPaciente, setFiltroPaciente] = useState("")
 
   const token = localStorage.getItem("token")
@@ -54,14 +61,17 @@ export default function Consultas() {
 
   const fetchAux = async () => {
     try {
-      const [pacRes, citRes] = await Promise.all([
+      const [pacRes, citRes, medRes] = await Promise.all([
         fetch(API_PAC, { headers: { Authorization: `Bearer ${token}` } }),
         fetch(API_CITAS, { headers: { Authorization: `Bearer ${token}` } }),
+        fetch(API_MED, { headers: { Authorization: `Bearer ${token}` } }),
       ])
       const pacData = await pacRes.json()
       const citData = await citRes.json()
+      const medData = await medRes.json()
       if (pacData.success) setPacientes(pacData.data)
       if (citData.success) setCitas(citData.data)
+      if (medData.success) setMedicos(medData.data)
     } catch {
       // ignore
     }
@@ -234,8 +244,195 @@ export default function Consultas() {
     })
   }
 
+  const generateReport = () => {
+    try {
+      const doc = new jsPDF()
+
+      const pacienteNombre = filtroPaciente
+        ? pacientes.find((p) => p.id_paciente === Number(filtroPaciente))?.nombre + " " + pacientes.find((p) => p.id_paciente === Number(filtroPaciente))?.apellidos || "Filtrado"
+        : "Todos los pacientes"
+
+      doc.setFontSize(16)
+      doc.text("Historial Medico", 14, 20)
+      doc.setFontSize(10)
+      doc.text(`Paciente: ${pacienteNombre}`, 14, 28)
+      doc.text(`Generado: ${new Date().toLocaleDateString("es-MX", { year: "numeric", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit" })}`, 14, 34)
+
+      const rows = items.map((c) => [
+        c.id_consulta,
+        c.fecha_consulta ? new Date(c.fecha_consulta).toLocaleDateString("es-MX") : "—",
+        c.paciente || "—",
+        c.medico || "—",
+        c.sintomas || "—",
+        c.diagnostico || "—",
+        c.tratamiento || "—",
+        c.receta_medica || "—",
+      ])
+
+      doc.autoTable({
+        startY: 40,
+        head: [["ID", "Fecha", "Paciente", "Medico", "Sintomas", "Diagnostico", "Tratamiento", "Receta"]],
+        body: rows,
+        styles: { fontSize: 7 },
+        headStyles: { fillColor: [26, 47, 94] },
+        columnStyles: {
+          0: { cellWidth: 10 },
+          1: { cellWidth: 22 },
+          2: { cellWidth: 30 },
+          3: { cellWidth: 30 },
+          4: { cellWidth: 35 },
+          5: { cellWidth: 35 },
+          6: { cellWidth: 30 },
+          7: { cellWidth: 30 },
+        },
+      })
+
+      doc.save(`historial-medico-${filtroPaciente || "todos"}.pdf`)
+    } catch (err) {
+      setToast({ message: "Error al generar PDF: " + err.message, type: "error" })
+    }
+  }
+
+  const generarNombreMedico = (m) => `${m.nombre_completo} ${m.apellidos || ""}`.trim()
+
+  const generateReceta = async (item) => {
+    try {
+      const res = await fetch(`${API}/${item.id_consulta}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.message || "Error al obtener consulta")
+      const c = data.data || data
+
+      const doctor = medicos.find((m) => generarNombreMedico(m) === item.medico?.trim())
+
+      const doc = new jsPDF()
+
+      const pageW = 196
+      const margin = 14
+      const contentW = pageW - margin * 2
+
+      const drawLine = (y, color = [200, 200, 200], width = 0.3) => {
+        doc.setDrawColor(color[0], color[1], color[2])
+        doc.setLineWidth(width)
+        doc.line(margin, y, pageW - margin, y)
+      }
+
+      doc.setFontSize(18)
+      doc.setFont("helvetica", "bold")
+      doc.text("CLÍNICA TWORKPLATE", 105, 20, { align: "center" })
+
+      doc.setFontSize(8)
+      doc.setFont("helvetica", "normal")
+      doc.text("Fac. de Ingeniería Mochis, UAS, Ciudad Universitaria, Los Mochis, Sin.", 105, 26, { align: "center" })
+      doc.text("Tel: (555) 123-4567  |  Email: contacto@tworkplate-clinica.com", 105, 31, { align: "center" })
+
+      drawLine(36, [26, 47, 94], 0.5)
+
+      let y = 44
+      doc.setFontSize(11)
+      doc.setFont("helvetica", "bold")
+      doc.text(`Dr(a). ${doctor ? generarNombreMedico(doctor) : item.medico || "—"}`, margin, y)
+      doc.setFontSize(9)
+      doc.setFont("helvetica", "normal")
+      y += 6
+      if (doctor?.especialidad) {
+        doc.text(`Especialidad: ${doctor.especialidad}`, margin, y)
+        y += 5
+      }
+      if (doctor?.cedula_profesional) {
+        doc.text(`Cédula Profesional: ${doctor.cedula_profesional}`, margin, y)
+        y += 5
+      }
+      if (doctor?.telefono) {
+        doc.text(`Tel: ${doctor.telefono}`, margin, y)
+        y += 5
+      }
+
+      doc.setFont("helvetica", "bold")
+      doc.setFontSize(9)
+      doc.text("Paciente:", 120, 44)
+      doc.setFont("helvetica", "normal")
+      doc.text(item.paciente || "—", 155, 44)
+      doc.setFont("helvetica", "bold")
+      doc.text("Fecha:", 120, 50)
+      doc.setFont("helvetica", "normal")
+      doc.text(item.fecha_consulta ? new Date(item.fecha_consulta).toLocaleDateString("es-MX") : "—", 155, 50)
+
+      drawLine(y + 4)
+
+      y = Math.max(y + 10, 68)
+      doc.setFontSize(14)
+      doc.setFont("helvetica", "bold")
+      doc.text("RECETA MÉDICA", 105, y, { align: "center" })
+
+      y += 10
+      doc.setFontSize(10)
+      doc.setFont("helvetica", "normal")
+      const recetaTexto = c.receta_medica || "—"
+      if (recetaTexto && recetaTexto !== "—") {
+        doc.setFont("helvetica", "italic")
+        const recetaLines = doc.splitTextToSize(recetaTexto, contentW)
+        doc.text(recetaLines, margin, y)
+        y += recetaLines.length * 5 + 4
+      } else {
+        doc.text("—", margin, y)
+        y += 8
+      }
+
+      doc.setFont("helvetica", "bold")
+      doc.setFontSize(9)
+      doc.text("Diagnóstico:", margin, y)
+      doc.setFont("helvetica", "normal")
+      const diagLines = doc.splitTextToSize(c.diagnostico || "—", contentW)
+      doc.text(diagLines, margin, y + 5)
+      y += diagLines.length * 5 + 10
+
+      doc.setFont("helvetica", "bold")
+      doc.text("Tratamiento:", margin, y)
+      doc.setFont("helvetica", "normal")
+      const tratLines = doc.splitTextToSize(c.tratamiento || "—", contentW)
+      doc.text(tratLines, margin, y + 5)
+      y += tratLines.length * 5 + 10
+
+      doc.setFont("helvetica", "bold")
+      doc.text("Síntomas:", margin, y)
+      doc.setFont("helvetica", "normal")
+      const sintLines = doc.splitTextToSize(item.sintomas || "—", contentW)
+      doc.text(sintLines, margin, y + 5)
+      y += sintLines.length * 5 + 12
+
+      const sigY = Math.max(y + 10, 240)
+      drawLine(sigY - 6, [26, 47, 94], 0.5)
+      doc.setFontSize(9)
+      doc.setFont("helvetica", "normal")
+      doc.text("Firma del Médico", 158, sigY, { align: "center" })
+      doc.setFontSize(8)
+      doc.text(`Dr(a). ${doctor ? generarNombreMedico(doctor) : item.medico || "—"}`, 158, sigY + 5, { align: "center" })
+      if (doctor?.cedula_profesional) {
+        doc.text(`Céd. Prof. ${doctor.cedula_profesional}`, 158, sigY + 10, { align: "center" })
+      }
+      if (doctor?.telefono) {
+        doc.text(`Tel: ${doctor.telefono}`, 158, sigY + 15, { align: "center" })
+      }
+
+      drawLine(280)
+      doc.setFontSize(7)
+      doc.setTextColor(128)
+      doc.text("CLÍNICA TWORKPLATE — Fac. de Ingeniería Mochis, UAS, Ciudad Universitaria, Los Mochis, Sin. — Tel: (555) 123-4567", 105, 285, { align: "center" })
+      doc.setTextColor(0)
+
+      doc.save(`receta-${item.id_consulta}.pdf`)
+    } catch (err) {
+      setToast({ message: "Error al generar receta: " + err.message, type: "error" })
+    }
+  }
+
   return (
     <div className="module-page">
+      <button className="module-back" onClick={() => navigate("/dashboard")}>
+        <span className="module-back__arrow">&larr;</span> Volver al inicio
+      </button>
       <div className="module-header">
         <div className="header-description">
           <h1>Historial Médico</h1>
@@ -260,6 +457,9 @@ export default function Consultas() {
           setFiltroPaciente("")
           fetchItems()
         }}>Limpiar</button>
+        <button className="module-btn module-btn--warning" onClick={generateReport} disabled={items.length === 0}>
+          PDF
+        </button>
       </div>
 
       <div className="module-card">
@@ -278,7 +478,12 @@ export default function Consultas() {
           <tbody>
             {loading ? (
               <tr>
-                <td colSpan={7} style={{ textAlign: "center", padding: "2rem" }}>Cargando...</td>
+                <td colSpan={7} style={{ textAlign: "center", padding: "2rem" }}>
+                  <span className="loading-text">
+                    <span className="spinner spinner--sm" />
+                    Cargando...
+                  </span>
+                </td>
               </tr>
             ) : items.length === 0 ? (
               <tr>
@@ -300,6 +505,12 @@ export default function Consultas() {
                         onClick={() => openViewModal(c.id_consulta)}
                       >
                         Ver
+                      </button>
+                      <button
+                        className="module-btn module-btn--sm module-btn--info"
+                        onClick={() => generateReceta(c)}
+                      >
+                        Receta
                       </button>
                       <button
                         className="module-btn module-btn--sm module-btn--warning"
@@ -337,7 +548,7 @@ export default function Consultas() {
                   <select name="id_cita" value={form.id_cita} onChange={handleChange} required>
                     <option value="">Seleccionar cita</option>
                     {citas
-                      .filter((c) => c.estado !== "Cancelada" && c.estado !== "Completada")
+                      .filter((c) => c.estado === "Completada")
                       .map((c) => (
                         <option key={c.id_cita} value={c.id_cita}>
                           #{c.id_cita} — {c.paciente} — {c.fecha_hora?.split("T")[0] || ""}
@@ -365,7 +576,7 @@ export default function Consultas() {
               <div className="modal-footer">
                 <button type="button" className="module-btn module-btn--outline" onClick={closeModal}>Cancelar</button>
                 <button type="submit" className="module-btn module-btn--primary" disabled={saving}>
-                  {saving ? "Guardando..." : "Guardar"}
+                  {saving ? <><span className="spinner spinner--sm" /> Guardando...</> : "Guardar"}
                 </button>
               </div>
             </form>
@@ -380,10 +591,13 @@ export default function Consultas() {
               <h2>Detalle de consulta #{editingId || ""}</h2>
               <button className="modal-close" onClick={closeModal}>&times;</button>
             </div>
-            {error && <div className="modal-error">{error}</div>}
+            {error && !saving && <div className="modal-error">{error}</div>}
             {saving ? (
               <div className="modal-body" style={{ textAlign: "center", padding: "2rem" }}>
-                Cargando...
+                <span className="loading-text">
+                  <span className="spinner spinner--sm" />
+                  Cargando...
+                </span>
               </div>
             ) : (
               <div className="modal-body">
@@ -421,10 +635,13 @@ export default function Consultas() {
               <h2>Editar consulta #{editingId || ""}</h2>
               <button className="modal-close" onClick={closeModal}>&times;</button>
             </div>
-            {error && <div className="modal-error">{error}</div>}
+            {error && !saving && <div className="modal-error">{error}</div>}
             {saving ? (
               <div className="modal-body" style={{ textAlign: "center", padding: "2rem" }}>
-                Cargando...
+                <span className="loading-text">
+                  <span className="spinner spinner--sm" />
+                  Cargando...
+                </span>
               </div>
             ) : (
               <form onSubmit={handleEdit}>

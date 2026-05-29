@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, useCallback } from "react"
+import { useNavigate } from "react-router-dom"
 import "../module-common.css"
 import "./Citas.css"
 import ConfirmModal from "../confirm-modal/ConfirmModal"
@@ -30,6 +31,7 @@ const initialForm = {
 const today = () => new Date().toISOString().slice(0, 10)
 
 export default function Citas() {
+  const navigate = useNavigate()
   const [items, setItems] = useState([])
   const [loading, setLoading] = useState(true)
   const [modalMode, setModalMode] = useState(null)
@@ -352,6 +354,9 @@ export default function Citas() {
 
   return (
     <div className="module-page">
+      <button className="module-back" onClick={() => navigate("/dashboard")}>
+        <span className="module-back__arrow">&larr;</span> Volver al inicio
+      </button>
       <div className="module-header">
         <div className="header-description">
           <h1>Citas</h1>
@@ -388,7 +393,12 @@ export default function Citas() {
 
       <div className="module-card">
         {loading ? (
-          <p style={{ textAlign: "center", padding: "2rem", color: "#6b7a92" }}>Cargando...</p>
+          <p style={{ textAlign: "center", padding: "2rem", color: "#6b7a92" }}>
+            <span className="loading-text">
+              <span className="spinner spinner--sm" />
+              Cargando...
+            </span>
+          </p>
         ) : items.length === 0 ? (
           <p style={{ textAlign: "center", padding: "2rem", color: "#6b7a92" }}>
             No hay citas para el {new Date(filtroFecha + "T12:00:00").toLocaleDateString("es-MX")}
@@ -565,7 +575,7 @@ export default function Citas() {
               <div className="modal-footer">
                 <button type="button" className="module-btn module-btn--outline" onClick={closeModal}>Cancelar</button>
                 <button type="submit" className="module-btn module-btn--primary" disabled={saving}>
-                  {saving ? "Guardando..." : "Guardar"}
+                  {saving ? <><span className="spinner spinner--sm" /> Guardando...</> : "Guardar"}
                 </button>
               </div>
             </form>
@@ -629,7 +639,7 @@ export default function Citas() {
                 <button type="button" className="module-btn module-btn--outline" onClick={closeModal}>Cerrar</button>
                 <button type="submit" className="module-btn module-btn--primary"
                   disabled={saving || form.estado === "Cancelada" || form.estado === "Completada"}>
-                  {saving ? "Guardando..." : "Guardar"}
+                  {saving ? <><span className="spinner spinner--sm" /> Guardando...</> : "Guardar"}
                 </button>
               </div>
             </form>

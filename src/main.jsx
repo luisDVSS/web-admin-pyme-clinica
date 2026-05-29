@@ -15,8 +15,11 @@ import Servicios from "./componentes/servicios/Servicios"
 import Citas from "./componentes/citas/Citas"
 import Consultas from "./componentes/consultas/Consultas"
 import Pagos from "./componentes/pagos/Pagos"
+import Usuarios from "./componentes/usuarios/Usuarios"
 import Landing from "./componentes/landing/Landing"
+import MisCitas from "./componentes/mis-citas/MisCitas"
 import ProtectedRoute from "./componentes/auth/ProtectedRoute"
+import RoleGuard from "./componentes/auth/RoleGuard"
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <BrowserRouter>
@@ -28,16 +31,18 @@ ReactDOM.createRoot(document.getElementById('root')).render(
         <Route path="/recuperar" element={<Recuperar />} />
         <Route element={<ProtectedRoute />}>
           <Route path="/dashboard" element={<DashboardLayout />}>
-            <Route index element={<DashboardHome />} />
-            <Route path="personal" element={<Personal />} />
-            <Route path="medicos" element={<Medicos />} />
-            <Route path="especialidades" element={<Especialidades />} />
-            <Route path="pacientes" element={<Pacientes />} />
-            <Route path="servicios" element={<Servicios />} />
-            <Route path="citas" element={<Citas />} />
-            <Route path="consultas" element={<Consultas />} />
-            <Route path="pagos" element={<Pagos />} />
+            <Route index element={<RoleGuard allowedRoles={["Admin", "Medico"]}><DashboardHome /></RoleGuard>} />
+            <Route path="personal" element={<RoleGuard allowedRoles={["Admin"]}><Personal /></RoleGuard>} />
+            <Route path="medicos" element={<RoleGuard allowedRoles={["Admin"]}><Medicos /></RoleGuard>} />
+            <Route path="especialidades" element={<RoleGuard allowedRoles={["Admin", "Recepcionista"]}><Especialidades /></RoleGuard>} />
+            <Route path="pacientes" element={<RoleGuard allowedRoles={["Admin", "Recepcionista"]}><Pacientes /></RoleGuard>} />
+            <Route path="servicios" element={<RoleGuard allowedRoles={["Admin", "Recepcionista"]}><Servicios /></RoleGuard>} />
+            <Route path="citas" element={<RoleGuard allowedRoles={["Admin", "Recepcionista", "Medico"]}><Citas /></RoleGuard>} />
+            <Route path="consultas" element={<RoleGuard allowedRoles={["Admin", "Recepcionista", "Medico"]}><Consultas /></RoleGuard>} />
+            <Route path="pagos" element={<RoleGuard allowedRoles={["Admin", "Recepcionista", "Medico"]}><Pagos /></RoleGuard>} />
+            <Route path="usuarios" element={<RoleGuard allowedRoles={["Admin"]}><Usuarios /></RoleGuard>} />
           </Route>
+          <Route path="/mis-citas" element={<MisCitas />} />
         </Route>
         <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>

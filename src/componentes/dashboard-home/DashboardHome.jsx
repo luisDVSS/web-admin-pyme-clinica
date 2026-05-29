@@ -60,7 +60,12 @@ export default function DashboardHome() {
         <div className="module-stats">
           {[1, 2, 3].map((i) => (
             <div key={i} className="module-stat-card" style={{ opacity: 0.5 }}>
-              <span className="module-stat-card__label">Cargando...</span>
+              <span className="module-stat-card__label">
+                <span className="loading-text">
+                  <span className="spinner spinner--sm" />
+                  Cargando...
+                </span>
+              </span>
               <span className="module-stat-card__value">—</span>
             </div>
           ))}

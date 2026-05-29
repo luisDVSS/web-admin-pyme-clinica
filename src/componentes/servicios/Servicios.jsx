@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react"
+import { useNavigate } from "react-router-dom"
 import "../module-common.css"
 import "./Servicios.css"
 import ConfirmModal from "../confirm-modal/ConfirmModal"
@@ -14,6 +15,7 @@ const initialForm = {
 }
 
 export default function Servicios() {
+  const navigate = useNavigate()
   const [items, setItems] = useState([])
   const [loading, setLoading] = useState(true)
   const [modalMode, setModalMode] = useState(null)
@@ -178,6 +180,9 @@ export default function Servicios() {
 
   return (
     <div className="module-page">
+      <button className="module-back" onClick={() => navigate("/dashboard")}>
+        <span className="module-back__arrow">&larr;</span> Volver al inicio
+      </button>
       <div className="module-header">
         <div className="header-description">
           <h1>Servicios</h1>
@@ -203,7 +208,12 @@ export default function Servicios() {
           <tbody>
             {loading ? (
               <tr>
-                <td colSpan={6} style={{ textAlign: "center", padding: "2rem" }}>Cargando...</td>
+                <td colSpan={6} style={{ textAlign: "center", padding: "2rem" }}>
+                  <span className="loading-text">
+                    <span className="spinner spinner--sm" />
+                    Cargando...
+                  </span>
+                </td>
               </tr>
             ) : items.length === 0 ? (
               <tr>
@@ -230,7 +240,7 @@ export default function Servicios() {
                         onClick={() => handleDelete(s.id_servicio)}
                         disabled={deleting === s.id_servicio}
                       >
-                        {deleting === s.id_servicio ? "..." : "Eliminar"}
+                        {deleting === s.id_servicio ? <span className="spinner spinner--sm" /> : "Eliminar"}
                       </button>
                     </div>
                   </td>
@@ -271,7 +281,7 @@ export default function Servicios() {
               <div className="modal-footer">
                 <button type="button" className="module-btn module-btn--outline" onClick={closeModal}>Cancelar</button>
                 <button type="submit" className="module-btn module-btn--primary" disabled={saving}>
-                  {saving ? "Guardando..." : "Guardar"}
+                  {saving ? <><span className="spinner spinner--sm" /> Guardando...</> : "Guardar"}
                 </button>
               </div>
             </form>
@@ -309,7 +319,7 @@ export default function Servicios() {
               <div className="modal-footer">
                 <button type="button" className="module-btn module-btn--outline" onClick={closeModal}>Cancelar</button>
                 <button type="submit" className="module-btn module-btn--primary" disabled={saving}>
-                  {saving ? "Guardando..." : "Guardar"}
+                  {saving ? <><span className="spinner spinner--sm" /> Guardando...</> : "Guardar"}
                 </button>
               </div>
             </form>

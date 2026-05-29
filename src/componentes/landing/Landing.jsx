@@ -1,17 +1,8 @@
 import { useNavigate } from "react-router-dom"
-import { useState, useEffect, useMemo } from "react"
+import { useState, useEffect } from "react"
 import "./Landing.css"
 
 const API_PUBLIC = "https://tworkplate-api.onrender.com/api/public"
-
-const DAYS = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"]
-const MONTHS = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"]
-
-const SLOTS = []
-for (let h = 8; h <= 17; h++) {
-  SLOTS.push(`${String(h).padStart(2, "0")}:00`)
-  SLOTS.push(`${String(h).padStart(2, "0")}:30`)
-}
 
 export default function Landing() {
   const navigate = useNavigate()
@@ -58,14 +49,13 @@ export default function Landing() {
       <nav className="landing-nav">
         <div className="landing-nav__inner">
           <div className="landing-nav__logo" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>
-            <span className="landing-nav__logo-text">Admin Clinic</span>
+            <span className="landing-nav__logo-text">TWorkplate Clinic</span>
           </div>
           <div className={`landing-nav__links ${menuOpen ? "landing-nav__links--open" : ""}`}>
             <button onClick={() => scrollTo("servicios")}>Servicios</button>
             <button onClick={() => scrollTo("doctores")}>Doctores</button>
             <button onClick={() => scrollTo("contacto")}>Contacto</button>
-            <button className="landing-nav__btn" onClick={() => scrollTo("agendar")}>Agendar cita</button>
-            <button className="landing-nav__btn landing-nav__btn--outline" onClick={() => navigate("/login")}>Iniciar sesión</button>
+            <button className="landing-nav__btn landing-nav__btn--outline" onClick={() => navigate("/login")}>Iniciar sesi&oacute;n</button>
           </div>
           <button className="landing-nav__hamburger" onClick={() => setMenuOpen((v) => !v)}>
             <span /><span /><span />
@@ -78,12 +68,12 @@ export default function Landing() {
         <div className="landing-hero__content">
           <h1>Tu salud en las mejores manos</h1>
           <p>
-            Atención médica de calidad con profesionales certificados.
-            Agenda tu cita en línea y recibe el cuidado que mereces.
+            Atencion medica de calidad con profesionales certificados.
+            Agenda tu cita en linea y recibe el cuidado que mereces.
           </p>
           <div className="landing-hero__actions">
-            <button className="landing-btn landing-btn--primary" onClick={() => scrollTo("agendar")}>
-              Agendar cita
+            <button className="landing-btn landing-btn--primary" onClick={() => navigate("/registro")}>
+              Registrarme
             </button>
             <button className="landing-btn landing-btn--outline" onClick={() => scrollTo("servicios")}>
               Ver servicios
@@ -96,7 +86,7 @@ export default function Landing() {
         <div className="landing-section__inner">
           <h2 className="landing-section__title">Nuestros servicios</h2>
           <p className="landing-section__subtitle">
-            Ofrecemos una amplia gama de servicios médicos para cuidar de ti y tu familia.
+            Ofrecemos una amplia gama de servicios medicos para cuidar de ti y tu familia.
           </p>
           {loadingServicios ? (
             <p style={{ textAlign: "center", color: "#6b7a92" }}>Cargando servicios...</p>
@@ -104,7 +94,11 @@ export default function Landing() {
             <div className="landing-grid-3">
               {servicios.map((s) => (
                 <div key={s.id_servicio} className="landing-card">
-                  <span className="landing-card__icon">🩺</span>
+                  <span className="landing-card__icon">
+                    <svg viewBox="0 -960 960 960">
+                      <path d="M420-280h120v-100h100v-120H540v-100H420v100H320v120h100v100ZM160-120v-480l320-240 320 240v480H160Zm80-80h480v-360L480-740 240-560v360Zm240-270Z"/>
+                    </svg>
+                  </span>
                   <h3>{s.nombre_servicio}</h3>
                   <p>{s.descripcion}</p>
                 </div>
@@ -116,12 +110,12 @@ export default function Landing() {
 
       <section id="doctores" className="landing-section landing-section--alt">
         <div className="landing-section__inner">
-          <h2 className="landing-section__title">Nuestro equipo médico</h2>
+          <h2 className="landing-section__title">Nuestro equipo medico</h2>
           <p className="landing-section__subtitle">
             Profesionales certificados con amplia experiencia en cada especialidad.
           </p>
           {loadingMedicos ? (
-            <p style={{ textAlign: "center", color: "#6b7a92" }}>Cargando médicos...</p>
+            <p style={{ textAlign: "center", color: "#6b7a92" }}>Cargando medicos...</p>
           ) : (
             <div className="landing-grid-3">
               {medicos.map((m) => (
@@ -138,244 +132,58 @@ export default function Landing() {
         </div>
       </section>
 
-      <section id="agendar" className="landing-section">
-        <div className="landing-section__inner">
-          <h2 className="landing-section__title">Agenda tu cita</h2>
-          <p className="landing-section__subtitle">
-            Elige el día y horario que mejor te acomode.
-          </p>
-          <CitaForm servicios={servicios} medicos={medicos} />
-        </div>
-      </section>
-
       <section id="contacto" className="landing-section landing-section--alt">
         <div className="landing-section__inner">
           <h2 className="landing-section__title">Contacto</h2>
           <p className="landing-section__subtitle">
-            Estamos para servirte. Encuéntranos o escríbenos.
+            Estamos para servirte. Encuentranos o escribenos.
           </p>
           <div className="landing-grid-3 landing-contact">
             <div className="landing-card">
-              <span className="landing-card__icon">📍</span>
-              <h3>Dirección</h3>
-              <p>Av. Principal 123, Col. Centro, Ciudad</p>
+              <span className="landing-card__icon">
+                <svg viewBox="0 -960 960 960">
+                  <path d="M536.5-503.5Q560-527 560-560t-23.5-56.5Q513-640 480-640t-56.5 23.5Q400-593 400-560t23.5 56.5Q447-480 480-480t56.5-23.5ZM480-186q122-112 181-203.5T720-552q0-109-69.5-178.5T480-800q-101 0-170.5 69.5T240-552q0 71 59 162.5T480-186Zm0 106Q319-217 239.5-334.5T160-552q0-150 96.5-239T480-880q127 0 223.5 89T800-552q0 100-79.5 217.5T480-80Zm0-480Z"/>
+                </svg>
+              </span>
+              <h3>Direccion</h3>
+              <p>Fac. de Ingeniería Mochis, UAS, Ciudad Universitaria, Los Mochis, Sin.</p>
             </div>
             <div className="landing-card">
-              <span className="landing-card__icon">📞</span>
-              <h3>Teléfono</h3>
+              <span className="landing-card__icon">
+                <svg viewBox="0 -960 960 960">
+                  <path d="M162-120q-18 0-30-12t-12-30v-162q0-13 9-23.5t23-14.5l138-28q14-2 28.5 2.5T342-374l94 94q38-22 72-48.5t65-57.5q33-32 60.5-66.5T681-524l-97-98q-8-8-11-19t-1-27l26-140q2-13 13-22.5t25-9.5h162q18 0 30 12t12 30q0 125-54.5 247T631-329Q531-229 409-174.5T162-120Zm556-480q17-39 26-79t14-81h-88l-18 94 66 66ZM360-244l-66-66-94 20v88q41-3 81-14t79-28Zm358-356ZM360-244Z"/>
+                </svg>
+              </span>
+              <h3>Telefono</h3>
               <p>(555) 123-4567</p>
             </div>
             <div className="landing-card">
-              <span className="landing-card__icon">✉️</span>
+              <span className="landing-card__icon">
+                <svg viewBox="0 -960 960 960">
+                  <path d="M160-160q-33 0-56.5-23.5T80-240v-480q0-33 23.5-56.5T160-800h640q33 0 56.5 23.5T880-720v480q0 33-23.5 56.5T800-160H160Zm320-280L160-640v400h640v-400L480-440Zm0-80 320-200H160l320 200ZM160-640v-80 480-400Z"/>
+                </svg>
+              </span>
               <h3>Email</h3>
               <p>contacto@tworkplate-clinica.com</p>
             </div>
           </div>
           <div className="landing-map-placeholder">
-            <span>🗺️</span>
-            <p>Aquí iría un mapa interactivo</p>
+            <iframe
+              src="https://www.google.com/maps?q=25.8146408,-108.9798737&z=16&output=embed"
+              allowFullScreen
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              title="Ubicacion"
+            />
           </div>
         </div>
       </section>
 
       <footer className="landing-footer">
         <div className="landing-footer__inner">
-          <p>&copy; {new Date().getFullYear()} TWorkplate Clínica. Todos los derechos reservados.</p>
+          <p>&copy; {new Date().getFullYear()} TWorkplate Clinic. Todos los derechos reservados.</p>
         </div>
       </footer>
     </div>
-  )
-}
-
-function CitaForm({ servicios, medicos }) {
-  const today = useMemo(() => {
-    const d = new Date()
-    d.setHours(0, 0, 0, 0)
-    return d
-  }, [])
-
-  const [month, setMonth] = useState(today.getMonth())
-  const [year, setYear] = useState(today.getFullYear())
-  const [selectedDate, setSelectedDate] = useState(null)
-  const [selectedSlot, setSelectedSlot] = useState(null)
-  const [selectedMedico, setSelectedMedico] = useState("")
-  const [selectedServicio, setSelectedServicio] = useState("")
-  const [nombre, setNombre] = useState("")
-  const [telefono, setTelefono] = useState("")
-  const [email, setEmail] = useState("")
-  const [notas, setNotas] = useState("")
-  const [sending, setSending] = useState(false)
-  const [error, setError] = useState("")
-  const [result, setResult] = useState(null)
-
-  const calendarDays = useMemo(() => {
-    const first = new Date(year, month, 1)
-    const last = new Date(year, month + 1, 0)
-    const startPad = first.getDay()
-    const days = []
-    for (let i = 0; i < startPad; i++) days.push(null)
-    for (let d = 1; d <= last.getDate(); d++) days.push(new Date(year, month, d))
-    return days
-  }, [month, year])
-
-  const prevMonth = () => {
-    if (month === 0) { setMonth(11); setYear(y => y - 1) }
-    else setMonth(m => m - 1)
-    setSelectedDate(null)
-    setSelectedSlot(null)
-  }
-
-  const nextMonth = () => {
-    if (month === 11) { setMonth(0); setYear(y => y + 1) }
-    else setMonth(m => m + 1)
-    setSelectedDate(null)
-    setSelectedSlot(null)
-  }
-
-  const isPast = (date) => {
-    const d = new Date(date)
-    d.setHours(0, 0, 0, 0)
-    return d <= today
-  }
-
-  const isToday = (date) => {
-    const d = new Date(date)
-    d.setHours(0, 0, 0, 0)
-    return d.getTime() === today.getTime()
-  }
-
-  const handleSelectDate = (date) => {
-    if (isPast(date) && !isToday(date)) return
-    setSelectedDate(date)
-    setSelectedSlot(null)
-  }
-
-  const handleSubmit = async (e) => {
-    e.preventDefault()
-    if (!selectedDate || !selectedSlot) {
-      setError("Selecciona un día y horario disponible")
-      return
-    }
-    setError("")
-    setSending(true)
-    const fechaStr = `${selectedDate.getFullYear()}-${String(selectedDate.getMonth() + 1).padStart(2, "0")}-${String(selectedDate.getDate()).padStart(2, "0")}`
-    const notasFinal = `Fecha preferente: ${fechaStr} ${selectedSlot}.${selectedMedico ? ` Médico: ${selectedMedico}.` : ""}${notas ? ` ${notas}` : ""}`
-    const body = {
-      nombre_completo: nombre,
-      telefono,
-      email,
-      servicio: selectedServicio,
-      notas: notasFinal,
-    }
-    try {
-      const res = await fetch(`${API_PUBLIC}/solicitar-cita`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
-      })
-      const data = await res.json()
-      if (!res.ok) throw new Error(data.message || data.error || "Error al enviar solicitud")
-      setResult(data)
-    } catch (err) {
-      setError(err.message)
-    } finally {
-      setSending(false)
-    }
-  }
-
-  if (result) {
-    return (
-      <div className="landing-form-ok">
-        <span className="landing-form-ok__icon">✓</span>
-        <h3>Solicitud enviada</h3>
-        <p>{result.message || "Te contactaremos pronto para confirmar tu cita."}</p>
-      </div>
-    )
-  }
-
-  const isSlotPast = (slot) => {
-    if (!selectedDate) return false
-    const now = new Date()
-    const slotDate = new Date(selectedDate)
-    const [h, m] = slot.split(":").map(Number)
-    slotDate.setHours(h, m, 0, 0)
-    return slotDate <= now
-  }
-
-  return (
-    <form className="landing-form" onSubmit={handleSubmit}>
-      {error && <div className="landing-form__error">{error}</div>}
-
-      <div className="booking-layout">
-        <div className="booking-calendar">
-          <div className="cal-header">
-            <button type="button" className="cal-nav" onClick={prevMonth}>&lt;</button>
-            <span className="cal-title">{MONTHS[month]} {year}</span>
-            <button type="button" className="cal-nav" onClick={nextMonth}>&gt;</button>
-          </div>
-          <div className="cal-grid">
-            {DAYS.map((d) => (
-              <div key={d} className="cal-day-name">{d}</div>
-            ))}
-            {calendarDays.map((date, i) => (
-              <div key={i} className={`cal-day${!date ? " cal-day--empty" : ""}${date && isToday(date) ? " cal-day--today" : ""}${date && selectedDate && date.getTime() === selectedDate.getTime() ? " cal-day--selected" : ""}${date && isPast(date) && !isToday(date) ? " cal-day--past" : ""}`}
-                onClick={() => date && handleSelectDate(date)}
-              >
-                {date ? date.getDate() : ""}
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="booking-details">
-          {!selectedDate ? (
-            <p className="booking-hint">Selecciona un día en el calendario</p>
-          ) : (
-            <>
-              <p className="booking-date-label">
-                {selectedDate.toLocaleDateString("es-MX", { weekday: "long", year: "numeric", month: "long", day: "numeric" })}
-              </p>
-              <div className="booking-slots">
-                {SLOTS.map((slot) => (
-                  <button
-                    key={slot}
-                    type="button"
-                    className={`slot-btn${selectedSlot === slot ? " slot-btn--selected" : ""}${isSlotPast(slot) ? " slot-btn--past" : ""}`}
-                    onClick={() => !isSlotPast(slot) && setSelectedSlot(slot)}
-                    disabled={isSlotPast(slot)}
-                  >
-                    {slot}
-                  </button>
-                ))}
-              </div>
-
-              {selectedSlot && (
-                <div className="booking-fields">
-                  <input placeholder="Nombre completo" value={nombre} onChange={(e) => setNombre(e.target.value)} required />
-                  <input placeholder="Teléfono" value={telefono} onChange={(e) => setTelefono(e.target.value)} required />
-                  <input type="email" placeholder="Correo electrónico" value={email} onChange={(e) => setEmail(e.target.value)} required />
-                  <select value={selectedServicio} onChange={(e) => setSelectedServicio(e.target.value)} required>
-                    <option value="">Selecciona un servicio</option>
-                    {servicios.map((s) => (
-                      <option key={s.id_servicio} value={s.nombre_servicio}>{s.nombre_servicio}</option>
-                    ))}
-                  </select>
-                  <select value={selectedMedico} onChange={(e) => setSelectedMedico(e.target.value)}>
-                    <option value="">Sin preferencia de médico</option>
-                    {medicos.map((m) => (
-                      <option key={m.id_medico} value={m.nombre_completo}>{m.nombre_completo}</option>
-                    ))}
-                  </select>
-                  <textarea placeholder="Notas adicionales (opcional)" value={notas} onChange={(e) => setNotas(e.target.value)} rows={2} />
-                  <button type="submit" className="landing-btn landing-btn--primary" disabled={sending}>
-                    {sending ? "Enviando..." : "Solicitar cita"}
-                  </button>
-                </div>
-              )}
-            </>
-          )}
-        </div>
-      </div>
-    </form>
   )
 }

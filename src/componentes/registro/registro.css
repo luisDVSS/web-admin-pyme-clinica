@@ -17,6 +17,7 @@ body {
 
 /* Panel izquierdo */
 .registro-left {
+    position: relative;
     flex: 1;
     background-color: #1a2f5e;
     color: #ffffff;
@@ -26,6 +27,28 @@ body {
     align-items: flex-start;
     padding: 3rem 4rem;
     gap: 1.25rem;
+    overflow: hidden;
+}
+
+.registro-left::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    grid-template-rows: repeat(8, 1fr);
+    opacity: 0.06;
+    pointer-events: none;
+    background-image:
+        linear-gradient(to right, #ffffff 0.5px, transparent 0.5px),
+        linear-gradient(to bottom, #ffffff 0.5px, transparent 0.5px);
+    background-size: calc(100% / 8) calc(100% / 8);
+}
+
+.registro-left > * {
+    position: relative;
+    z-index: 2;
 }
 
 .registro-left h1 {
@@ -82,7 +105,7 @@ body {
 
 #form-registro input {
     width: 100%;
-    padding: 0.75rem 1rem;
+    padding: 0.75rem 2.5rem 0.75rem 1rem;
     font-size: 0.95rem;
     color: #2d3748;
     background-color: #f9fafb;
@@ -90,6 +113,40 @@ body {
     border-radius: 5px;
     outline: none;
     transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.password-wrapper {
+    position: relative;
+    width: 100%;
+}
+
+.password-wrapper input {
+    padding-right: 2.5rem;
+}
+
+.password-toggle {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #9aa5b4;
+    transition: color 0.2s ease;
+}
+
+.password-toggle:hover {
+    color: #4a90d9;
+}
+
+.password-toggle svg {
+    width: 18px;
+    height: 18px;
 }
 
 #form-registro input::placeholder {

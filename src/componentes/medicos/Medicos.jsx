@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react"
+import { useNavigate } from "react-router-dom"
 import "../module-common.css"
 import "./Medicos.css"
 import ConfirmModal from "../confirm-modal/ConfirmModal"
@@ -18,6 +19,7 @@ const initialForm = {
 }
 
 export default function Medicos() {
+  const navigate = useNavigate()
   const [items, setItems] = useState([])
   const [loading, setLoading] = useState(true)
   const [modalMode, setModalMode] = useState(null)
@@ -128,7 +130,7 @@ export default function Medicos() {
           Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({
-          id_empleado: Number(form.id_empleado),
+          id_medico: Number(form.id_empleado),
           id_especialidad: Number(form.id_especialidad),
           cedula_profesional: form.cedula_profesional,
         }),
@@ -203,6 +205,9 @@ export default function Medicos() {
 
   return (
     <div className="module-page">
+      <button className="module-back" onClick={() => navigate("/dashboard")}>
+        <span className="module-back__arrow">&larr;</span> Volver al inicio
+      </button>
       <div className="module-header">
         <div className="header-description">
           <h1>Médicos</h1>
@@ -229,7 +234,12 @@ export default function Medicos() {
           <tbody>
             {loading ? (
               <tr>
-                <td colSpan={7} style={{ textAlign: "center", padding: "2rem" }}>Cargando...</td>
+                <td colSpan={7} style={{ textAlign: "center", padding: "2rem" }}>
+                  <span className="loading-text">
+                    <span className="spinner spinner--sm" />
+                    Cargando...
+                  </span>
+                </td>
               </tr>
             ) : items.length === 0 ? (
               <tr>
@@ -261,7 +271,7 @@ export default function Medicos() {
                         onClick={() => handleDelete(m.id_medico)}
                         disabled={deleting === m.id_medico}
                       >
-                        {deleting === m.id_medico ? "..." : "Eliminar"}
+                        {deleting === m.id_medico ? <span className="spinner spinner--sm" /> : "Eliminar"}
                       </button>
                     </div>
                   </td>
@@ -312,7 +322,7 @@ export default function Medicos() {
               <div className="modal-footer">
                 <button type="button" className="module-btn module-btn--outline" onClick={closeModal}>Cancelar</button>
                 <button type="submit" className="module-btn module-btn--primary" disabled={saving}>
-                  {saving ? "Guardando..." : "Guardar"}
+                  {saving ? <><span className="spinner spinner--sm" /> Guardando...</> : "Guardar"}
                 </button>
               </div>
             </form>
@@ -364,7 +374,7 @@ export default function Medicos() {
               <div className="modal-footer">
                 <button type="button" className="module-btn module-btn--outline" onClick={closeModal}>Cancelar</button>
                 <button type="submit" className="module-btn module-btn--primary" disabled={saving}>
-                  {saving ? "Guardando..." : "Guardar"}
+                  {saving ? <><span className="spinner spinner--sm" /> Guardando...</> : "Guardar"}
                 </button>
               </div>
             </form>

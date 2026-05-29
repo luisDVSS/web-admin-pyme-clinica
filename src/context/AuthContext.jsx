@@ -24,11 +24,11 @@ export function AuthProvider({ children }) {
     if (!response.ok) {
       throw new Error(data.message || "Credenciales inválidas")
     }
-    console.log(data.usuario)
     localStorage.setItem("token", data.access_token)
     localStorage.setItem("usuario", JSON.stringify(data.usuario))
     setToken(data.access_token)
     setUser(data.usuario)
+    return data.usuario
   }
 
   const logout = () => {

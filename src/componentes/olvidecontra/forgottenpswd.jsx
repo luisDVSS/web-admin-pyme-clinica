@@ -18,7 +18,7 @@ export default function Recuperar() {
         <div className="auth-brand__inner">
           <div className="auth-brand__logo">
             <span className="auth-brand__logo-icon">⚙</span>
-            <span className="auth-brand__logo-name">Admin Clinic</span>
+            <span className="auth-brand__logo-name">TWorkplate Clinic</span>
           </div>
           <div className="auth-brand__tagline">
             ¿Olvidaste tu

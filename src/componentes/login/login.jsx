@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext"
 
+import "../module-common.css"
 import "./login.css";
 
 export default function Login() {
@@ -23,8 +24,12 @@ export default function Login() {
     setLoading(true)
     setError("")
     try {
-      await login(nombreUsuario, password)
-      navigate("/dashboard")
+      const user = await login(nombreUsuario, password)
+      if (user.rol === "Paciente") {
+        navigate("/mis-citas", { replace: true })
+      } else {
+        navigate("/dashboard", { replace: true })
+      }
     } catch (err) {
       setError(err.message)
     } finally {
@@ -37,25 +42,25 @@ export default function Login() {
       <div className="auth-brand">
         <div className="auth-brand__inner">
           <div className="auth-brand__logo">
-            <span className="auth-brand__logo-name">Admin Clinic</span>
+            <span className="auth-brand__logo-name">TWorkplate Clinic</span>
           </div>
           <div className="auth-brand__tagline">
-            Construye el sistema
+            Gestiona tu clínica
             <br />
-            <em>de tu negocio.</em>
+            <em>de forma inteligente.</em>
           </div>
           <div className="auth-brand__features">
             <div className="auth-brand__feature">
               <span className="auth-brand__feature-dot" />
-              Diseña funcionalidades sin código
+              Control de citas y expedientes clínicos
             </div>
             <div className="auth-brand__feature">
               <span className="auth-brand__feature-dot" />
-              Genera esquemas de base de datos automáticamente
+              Administración de médicos, pacientes y servicios
             </div>
             <div className="auth-brand__feature">
               <span className="auth-brand__feature-dot" />
-              Comparte tu sistema con tu equipo
+              Reportes y recetas médicas digitales
             </div>
           </div>
         </div>
@@ -69,6 +74,9 @@ export default function Login() {
       {/* Panel derecho — formulario */}
       <div className="auth-form-panel">
         <div className="auth-form-wrap">
+          <button className="module-back" onClick={() => navigate("/")}>
+            <span className="module-back__arrow">&larr;</span> Volver al inicio
+          </button>
           <div className="auth-form__header">
             <h1 className="auth-form__title">Bienvenido de vuelta</h1>
             <p className="auth-form__subtitle">
@@ -86,13 +94,13 @@ export default function Login() {
 
             <div className="auth-field">
               <label className="auth-field__label" htmlFor="login-username">
-                Nombre de usuario
+                Correo electrónico
               </label>
               <input
                 id="login-username"
                 type="text"
                 className="auth-field__input"
-                placeholder="admin"
+                placeholder="correo@ejemplo.com"
                 value={nombreUsuario}
                 onChange={(e) => setNombreUsuario(e.target.value)}
                 autoComplete="username"

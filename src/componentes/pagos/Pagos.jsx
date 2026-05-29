@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react"
+import { useNavigate } from "react-router-dom"
 import "../module-common.css"
 import "./Pagos.css"
 import ConfirmModal from "../confirm-modal/ConfirmModal"
@@ -14,6 +15,7 @@ const initialForm = {
 }
 
 export default function Pagos() {
+  const navigate = useNavigate()
   const [items, setItems] = useState([])
   const [loading, setLoading] = useState(true)
   const [modalMode, setModalMode] = useState(null)
@@ -217,6 +219,9 @@ export default function Pagos() {
 
   return (
     <div className="module-page">
+      <button className="module-back" onClick={() => navigate("/dashboard")}>
+        <span className="module-back__arrow">&larr;</span> Volver al inicio
+      </button>
       <div className="module-header">
         <div className="header-description">
           <h1>Pagos</h1>
@@ -243,7 +248,12 @@ export default function Pagos() {
           <tbody>
             {loading ? (
               <tr>
-                <td colSpan={7} style={{ textAlign: "center", padding: "2rem" }}>Cargando...</td>
+                <td colSpan={7} style={{ textAlign: "center", padding: "2rem" }}>
+                  <span className="loading-text">
+                    <span className="spinner spinner--sm" />
+                    Cargando...
+                  </span>
+                </td>
               </tr>
             ) : items.length === 0 ? (
               <tr>
@@ -334,7 +344,7 @@ export default function Pagos() {
               <div className="modal-footer">
                 <button type="button" className="module-btn module-btn--outline" onClick={closeModal}>Cancelar</button>
                 <button type="submit" className="module-btn module-btn--primary" disabled={saving}>
-                  {saving ? "Guardando..." : "Guardar"}
+                  {saving ? <><span className="spinner spinner--sm" /> Guardando...</> : "Guardar"}
                 </button>
               </div>
             </form>
@@ -349,10 +359,13 @@ export default function Pagos() {
               <h2>Detalle de pago #{editingId || ""}</h2>
               <button className="modal-close" onClick={closeModal}>&times;</button>
             </div>
-            {error && <div className="modal-error">{error}</div>}
+            {error && !saving && <div className="modal-error">{error}</div>}
             {saving ? (
               <div className="modal-body" style={{ textAlign: "center", padding: "2rem" }}>
-                Cargando...
+                <span className="loading-text">
+                  <span className="spinner spinner--sm" />
+                  Cargando...
+                </span>
               </div>
             ) : (
               <div className="modal-body">
@@ -386,10 +399,13 @@ export default function Pagos() {
               <h2>Editar pago #{editingId || ""}</h2>
               <button className="modal-close" onClick={closeModal}>&times;</button>
             </div>
-            {error && <div className="modal-error">{error}</div>}
+            {error && !saving && <div className="modal-error">{error}</div>}
             {saving ? (
               <div className="modal-body" style={{ textAlign: "center", padding: "2rem" }}>
-                Cargando...
+                <span className="loading-text">
+                  <span className="spinner spinner--sm" />
+                  Cargando...
+                </span>
               </div>
             ) : (
               <form onSubmit={handleEdit}>

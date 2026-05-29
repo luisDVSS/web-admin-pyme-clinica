@@ -1,6 +1,7 @@
-import { useState } from "react"
+import { useState, useMemo } from "react"
 import { NavLink, Outlet, useNavigate } from "react-router-dom"
 import { useAuth } from "../../context/AuthContext"
+import ConfirmModal from "../confirm-modal/ConfirmModal"
 import "./DashboardLayout.css"
 
 
@@ -14,19 +15,55 @@ const menu = [
   { to: "/dashboard/citas", label: "Citas", icon: "/citas.svg" },
   { to: "/dashboard/consultas", label: "Historial Médico", icon: "/medical_history.svg" },
   { to: "/dashboard/pagos", label: "Pagos", icon: "/pagos.svg" },
+  { to: "/dashboard/usuarios", label: "Usuarios", icon: "/usuarios.svg", adminOnly: true },
 ]
 
+const menuPorRol = {
+  Medico: [
+    "/dashboard",
+    "/dashboard/citas",
+    "/dashboard/consultas",
+    "/dashboard/pagos",
+  ],
+  Recepcionista: [
+    "/dashboard/servicios",
+    "/dashboard/citas",
+    "/dashboard/consultas",
+    "/dashboard/pagos",
+    "/dashboard/pacientes",
+    "/dashboard/especialidades",
+  ],
+}
+
 export default function DashboardLayout() {
-  const { logout } = useAuth()
+  const { user, logout } = useAuth()
   const navigate = useNavigate()
   const [open, setOpen] = useState(true)
+  const [confirmLogout, setConfirmLogout] = useState(false)
+
+  const filteredMenu = useMemo(() => {
+    const allowed = menuPorRol[user?.rol]
+    let items = menu
+    if (allowed) {
+      items = menu.filter((item) => allowed.includes(item.to))
+    }
+    if (user?.rol !== "Admin") {
+      items = items.filter((item) => !item.adminOnly)
+    }
+    return items
+  }, [user?.rol])
+
+  const executeLogout = () => {
+    logout()
+    navigate("/login")
+  }
 
   return (
     <div className="dash-shell">
       <aside className={`dash-sidebar${open ? "" : " dash-sidebar--closed"}`}>
         <div className="dash-sidebar__header">
           <span className="dash-sidebar__logo">⚙</span>
-          <span className="dash-sidebar__brand">Health Clinic</span>
+          <span className="dash-sidebar__brand">TWorkplate Clinic</span>
           <button
             className="dash-sidebar__toggle"
             onClick={() => setOpen(false)}
@@ -36,7 +73,7 @@ export default function DashboardLayout() {
           </button>
         </div>
         <nav className="dash-sidebar__nav">
-          {menu.map((item) => (
+          {filteredMenu.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
@@ -61,8 +98,7 @@ export default function DashboardLayout() {
             to="/login"
             onClick={(e) => {
               e.preventDefault()
-              logout()
-              navigate("/login")
+              setConfirmLogout(true)
             }}
             className="dash-sidebar__link dash-sidebar__link--logout"
           >
@@ -85,6 +121,17 @@ export default function DashboardLayout() {
         )}
         <Outlet />
       </main>
+
+      <ConfirmModal
+        open={confirmLogout}
+        title="Cerrar sesión"
+        message="¿Estás seguro de que deseas cerrar sesión?"
+        confirmLabel="Salir"
+        cancelLabel="Cancelar"
+        danger
+        onConfirm={executeLogout}
+        onCancel={() => setConfirmLogout(false)}
+      />
     </div>
   )
 }
